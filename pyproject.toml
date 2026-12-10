@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "promptguard"
+version = "0.1.0"
+description = "Guardrails for LLM applications: detect prompt injection and jailbreaks, redact PII and secrets, and validate model output"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "sleepeq-null" }]
+keywords = ["llm", "security", "guardrails", "prompt-injection", "pii", "ai-safety"]
+dependencies = ["typer>=0.12", "rich>=13.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+promptguard = "promptguard.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/promptguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
