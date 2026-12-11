@@ -4,6 +4,7 @@ Policy, in one place and easy to reason about:
 
 * A prompt-injection or jailbreak finding at HIGH or above  -> BLOCK (don't call the model).
 * Any secret, or PII at or above `redact_pii_at`            -> REDACT (rewrite, then continue).
+* An external image, or a link carrying data, in output      -> REDACT (remove the URL).
 * Anything else found                                        -> FLAG (continue, but report).
 * Nothing found                                              -> ALLOW.
 
@@ -86,7 +87,10 @@ class Guard:
         all_detections: list[Detection] = []
         current = text
         for det in detectors:
-            result = det.scan(current)
+            if isinstance(det, PIIDetector):
+                result = det.scan(current, redact_at=self.redact_pii_at)
+            else:
+                result = det.scan(current)
             all_detections.extend(result.detections)
             if result.redacted_text is not None:
                 current = result.redacted_text  # chain redactions
@@ -115,7 +119,7 @@ class Guard:
         """Guard the input, call model_fn with safe text, then guard the output.
 
         Raises BlockedError if either side is blocked. Returns the output GuardResult,
-        whose `.text` is safe to show the user.
+        whose `.text` has secrets, PII and data-leaking URLs removed.
         """
         in_result = self.check_input(user_input)
         if in_result.blocked:

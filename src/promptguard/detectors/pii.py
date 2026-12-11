@@ -46,7 +46,8 @@ class PIIDetector(Detector):
     scans_input = True
     scans_output = True
 
-    def scan(self, text: str) -> DetectorResult:
+    def scan(self, text: str, redact_at: Severity = Severity.LOW) -> DetectorResult:
+        """Report all PII found; rewrite only findings at or above `redact_at`."""
         spans: list[tuple[int, int, str, str, Severity]] = []
         for pii_type, pattern, placeholder, severity, validator in _RULES:
             for m in pattern.finditer(text):
@@ -64,10 +65,11 @@ class PIIDetector(Detector):
                 message=f"{pii_type.replace('_', ' ')} detected", span=(start, end),
                 excerpt=_mask(text[start:end]),
             ))
-        for start, end, _pii, placeholder, _sev in sorted(spans, key=lambda s: s[0], reverse=True):
-            redacted = redacted[:start] + placeholder + redacted[end:]
+        for start, end, _pii, placeholder, severity in sorted(spans, key=lambda s: s[0], reverse=True):
+            if severity.rank >= redact_at.rank:
+                redacted = redacted[:start] + placeholder + redacted[end:]
 
-        return DetectorResult(detections=detections, redacted_text=redacted if detections else None)
+        return DetectorResult(detections=detections, redacted_text=redacted if redacted != text else None)
 
 
 def _dedupe_overlaps(spans):
